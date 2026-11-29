@@ -20,16 +20,24 @@
 - No publication claim before deployment and verification succeed.
 
 ### 1. Motion
-- [ ] Read installed Next docs; inspect shell/shared/dialog styling.
-- [ ] Implement route entry, restrained Enter and dialog/button transitions using existing dependencies.
-- [ ] Verify provider state, reduced motion and relevant UI tests.
+- [x] Read installed Next docs; inspect shell/shared/dialog styling.
+- [x] Implement route entry, restrained Enter and dialog/button transitions using existing dependencies.
+- [x] Verify provider state, reduced motion and relevant UI tests.
 
 ### 2. Auth
-- [ ] Inspect current code and public provider settings; verify docs.
-- [ ] Pin concrete auth regressions with failing tests, implement minimal fixes, rerun scoped tests.
-- [ ] Inspect Supabase/Google configuration, preserve credentials, configure verified production callbacks when available.
+- [x] Inspect current code and public provider settings; verify docs.
+- [x] Pin concrete auth regressions with failing tests, implement minimal fixes, rerun scoped tests.
+- [x] Inspect Supabase/Google configuration, preserve credentials, configure verified production callbacks when available.
+- [ ] Correct the existing Google client's redirect URI under its owner account and verify real sign-in.
 
 ### 3. Vercel and verification
-- [ ] Connect to and identify the existing project; inspect domains and environment names without logging values.
-- [ ] Run combined tests, lint/typecheck/build and review changes.
-- [ ] Deploy the checked source to the existing project; verify published routes/auth initiation and document remaining live checks.
+- [x] Identify the existing project, production domain and environment names through its authenticated dashboard without logging server secret values.
+- [x] Run combined tests, lint/typecheck/build and review changes.
+- [x] Deploy checked source commit `4eaa4ec` through the existing Git integration; Vercel status reports success.
+- [x] Verify public home/settings and auth initiation; document remaining live checks.
+- [x] Save intended production Supabase URL/public key; keep the old integration scoped to Preview.
+- [ ] Rebuild with the corrected environment; repeat authentication and email delivery checks.
+
+## Status — 28 November 2026
+
+The public app opens at `https://day-liard-phi.vercel.app`. Supabase Site URL and exact production sign-in/recovery callbacks are now saved in project `czoybiitgacfpwfuxfak`. The published Google button still targets a different Supabase project, `umtsjbrrsovgexifeevv`, which failed DNS resolution. Vercel team configuration access is still denied (403); do not mark hosted environment or Google login complete. See `docs/google-sign-in.md` and `docs/release-status-2026-11-28.md`.
