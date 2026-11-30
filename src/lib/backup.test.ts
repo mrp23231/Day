@@ -26,12 +26,13 @@ describe("parseBackup", () => {
   it("fills supported defaults in older v1 exports", () => {
     const legacy = JSON.parse(JSON.stringify(populatedData()));
     delete legacy.reviews;
-    for (const key of ["background", "personalPhotos", "photoTone", "todayOrder", "todayHidden", "accountOnboardingDone", "onboardingFocus", "onboardingPace"]) delete legacy.preferences[key];
+    for (const key of ["background", "personalPhotos", "photoTone", "todayOrder", "todayHidden", "accountOnboardingDone", "onboardingFocus", "onboardingPace", "calendarNotes"]) delete legacy.preferences[key];
     const result = parseBackup(JSON.stringify(legacy));
     expect(result.tasks[0].title).toBe("Прогулка");
     expect(result.reviews).toEqual([]);
     expect(result.preferences.personalPhotos).toEqual({});
     expect(result.preferences.accountOnboardingDone).toBe(false);
+    expect(result.preferences.calendarNotes).toEqual({});
     expect(result.preferences.todayOrder).toEqual(["plan", "next", "habits", "water", "food", "review"]);
   });
 
@@ -123,4 +124,15 @@ it("excludes browser-local photo references from JSON exports without changing l
   expect(exported.preferences.dayIcons).toEqual({});
   expect(exported.tasks).toEqual(data.tasks);
   expect(JSON.stringify(data)).toBe(before);
+});
+
+it("restores calendar notes from a JSON export rather than keeping the destination's notes", () => {
+  const source = populatedData();
+  source.preferences.calendarNotes = { "2026-11-29": { text: "Позвонить другу", color: "mint" } };
+  const current = emptyData();
+  current.preferences.calendarNotes = { "2026-11-30": { text: "Старая заметка", color: "pink" } };
+  const raw = JSON.stringify(prepareExportData(source));
+  const restored = prepareImportedData(parseBackup(raw), current);
+  expect(restored.preferences.calendarNotes).toEqual({ "2026-11-29": { text: "Позвонить другу", color: "mint" } });
+  expect(current.preferences.calendarNotes).toEqual({ "2026-11-30": { text: "Старая заметка", color: "pink" } });
 });

@@ -13,6 +13,7 @@ import { QuickTaskForm } from "@/features/planner/quick-task-form";
 import { dayKey, foodTotals, habitOnDate, waterTotal, type TodayCard } from "@/lib/domain";
 import { TodayLayoutEditor } from "./today-layout-editor";
 import { DailyReview } from "@/features/review/daily-review";
+import { PaperCalendarButton } from "@/features/calendar/paper-calendar";
 import { nextTimedTask, selectDayTasks } from "./today-model";
 
 export function Overview() {
@@ -58,7 +59,7 @@ export function Overview() {
           <button className="today-next-action" onClick={() => openModal({type:"task"})}><Plus size={15}/>{t("Добавить дело")}</button>
         </section>),
     plan: (<section className="today-card today-plan" aria-labelledby="today-plan-title">
-          <div className="today-section-head"><div className="today-section-title"><h2 id="today-plan-title" ref={planHeading} tabIndex={-1}>{t("План на день")}</h2><span className="today-count">{ready ? scheduled.length : "—"}</span></div><Link href="/planner" className="today-subtle-link">{t("Календарь")}<ArrowRight size={14}/></Link></div>
+          <div className="today-section-head"><div className="today-section-title"><h2 id="today-plan-title" ref={planHeading} tabIndex={-1}>{t("План на день")}</h2><span className="today-count">{ready ? scheduled.length : "—"}</span></div><div className="today-calendar-actions"><PaperCalendarButton compact/><Link href="/planner" className="today-subtle-link">{t("Календарь")}<ArrowRight size={14}/></Link></div></div>
           {ready ? <WeekStrip/> : <div className="today-week-placeholder" aria-hidden="true"/>}
           <div className="today-plan-toolbar"><div className="today-filters" aria-label={t("Фильтр задач")}><button aria-pressed={!importantOnly} onClick={() => setImportantOnly(false)}>{t("Все")}</button><button aria-pressed={importantOnly} onClick={() => setImportantOnly(true)}>{t("Важные")} <span>{important.length}</span></button></div><span className="today-active-count">{active.length} {t("в плане")}</span></div>
           <QuickTaskForm date={date} onAdd={task => { update(d => ({ ...d, tasks:[...d.tasks,task] })); setImportantOnly(false); notify(t("Задача добавлена в план")); }}/>

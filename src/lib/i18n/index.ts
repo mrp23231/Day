@@ -13,11 +13,12 @@ import { nutritionAiMessages } from "./nutrition-ai";
 import { nutritionPortionMessages } from "./nutrition-portions";
 import { nutritionScreenMessages } from "./nutrition-screen";
 import { authMessages } from "./auth";
+import { tearCalendarMessages } from "./tear-calendar";
 import { intlLocales, locales, type Locale, type Messages, type Translator } from "./types";
 export type { Locale, Messages, Translator } from "./types";
 export { intlLocales, locales } from "./types";
 
-export const messages: Messages = { ...coreMessages, ...planningMessages, ...featureMessages, ...profileMessages, ...serverMessages, ...calendarHomeMessages, ...calendarPhotoMessages, ...calendarPlannerMessages, ...calendarProgressMessages, ...cloudSyncMessages, ...cloudPhotoMessages, ...nutritionAiMessages, ...nutritionPortionMessages, ...nutritionScreenMessages, ...authMessages };
+export const messages: Messages = { ...coreMessages, ...planningMessages, ...featureMessages, ...profileMessages, ...serverMessages, ...calendarHomeMessages, ...calendarPhotoMessages, ...calendarPlannerMessages, ...calendarProgressMessages, ...cloudSyncMessages, ...cloudPhotoMessages, ...nutritionAiMessages, ...nutritionPortionMessages, ...nutritionScreenMessages, ...authMessages, ...tearCalendarMessages };
 export function resolveLocale(value: unknown): Locale {
   return typeof value === "string" && (locales as readonly string[]).includes(value) ? value as Locale : "ru";
 }

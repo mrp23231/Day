@@ -8,6 +8,7 @@ import { useDay } from "@/components/day-provider";
 import { Empty, PageFooter, PageHeading, TaskRow, WeekStrip } from "@/components/shared";
 import { DayPicker, type CalendarView } from "@/components/ui/day-picker";
 import { DayIcon, DayIconButton } from "@/features/calendar/day-icon";
+import { PaperCalendarButton } from "@/features/calendar/paper-calendar";
 import { QuickTaskForm } from "./quick-task-form";
 import { Button } from "@/components/ui/button";
 import { filterTasksForDate } from "@/lib/state-policy";
@@ -110,7 +111,7 @@ export function Planner() {
   function editTask(task: Task, day: string) { setDate(day); openModal({ type: "task", item: task }); }
 
   return <MotionConfig reducedMotion="user">
-    <PageHeading title={t("Планировщик")} subtitle={t("Задачи, встречи и время для себя.")}><Button aria-label={t("Новая задача")} onClick={() => openModal({ type: "task" })}><Plus size={16} /><span className="compact-action-label">{t("Новая задача")}</span></Button></PageHeading>
+    <PageHeading title={t("Планировщик")} subtitle={t("Задачи, встречи и время для себя.")}><PaperCalendarButton onOpenPlan={selectDay}/><Button aria-label={t("Новая задача")} onClick={() => openModal({ type: "task" })}><Plus size={16} /><span className="compact-action-label">{t("Новая задача")}</span></Button></PageHeading>
     <section className={styles.workspace}>
       <div className={styles.periodBar}>
         <div className={styles.periodIdentity}>

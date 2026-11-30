@@ -8,7 +8,7 @@ import { PromptInput } from "@/components/ui/ai-chat-input";
 import { foodTotals, taskDone, taskOnDate, waterTotal } from "@/lib/domain";
 import styles from "./assistant.module.css";
 
-type Message = { id: string; role: "user" | "assistant"; content: string };
+type Message = { id: string; role: "user" | "assistant"; content: string; notice?: string };
 type ChatError = { message: string; needsLogin: boolean };
 type ChatSession = { account: string; resetVersion: number; initialDraft: string; guestLoginDraft: string | null };
 const suggestions = [
@@ -100,7 +100,14 @@ function AssistantSession({ initialDraft, onRequestLogin, onDraftChange }: { ini
       if (!result || typeof result !== "object" || !("message" in result) || typeof result.message !== "string" || !result.message.trim()) {
         throw new Error(t("Day AI вернул пустой или некорректный ответ. Попробуйте ещё раз."));
       }
-      setMessages([...next, { id: crypto.randomUUID(), role: "assistant", content: result.message.trim() }]);
+      let notice: string | undefined;
+      if ("mode" in result && result.mode === "local-advice") {
+        if (!("notice" in result) || typeof result.notice !== "string" || !result.notice.trim()) {
+          throw new Error(t("Day AI вернул пустой или некорректный ответ. Попробуйте ещё раз."));
+        }
+        notice = result.notice.trim();
+      }
+      setMessages([...next, { id: crypto.randomUUID(), role: "assistant", content: result.message.trim(), notice }]);
       setText("");
     } catch (cause) {
       if (!mounted.current || request.signal.aborted) return;
@@ -122,25 +129,25 @@ function AssistantSession({ initialDraft, onRequestLogin, onDraftChange }: { ini
       <h1 id="day-ai-heading">{t("Давайте начнём")}<br />{t("с вашего дня.")}</h1>
       <p className={styles.intro}>{t("Помогу обдумать планы, найти первый шаг")}<br className={styles.desktopBreak} />{t("и заметить важное в повседневном.")}</p>
     </header>
-    <div className={styles.betaNotice}><span className={styles.noticeMark} aria-hidden="true"><Sparkles size={14} /></span><p>{t("Это бета: советы и планы доступны при подключённом AI-сервисе. Ответы могут быть неточными. Создание задач, фото и голос появятся позже.")}</p></div>
+    <div className={styles.betaNotice}><span className={styles.noticeMark} aria-hidden="true"><Sparkles size={14} /></span><p>{t("Это бета: при подключённом AI-сервисе отвечает модель. Без него доступны готовые локальные советы с отдельной подписью. Ответы могут быть неточными. Создание задач, фото и голос появятся позже.")}</p></div>
     {messages.length === 0 && <div className={styles.suggestions} aria-label={t("Идеи для первого сообщения")}>{suggestions.map(({ icon: Icon, title, detail, prompt }) => <button key={title} type="button" className={styles.suggestion} disabled={busy} onClick={() => { setText(t(prompt)); setError(null); onDraftChange(); textarea.current?.focus(); }}>
       <Icon size={19} strokeWidth={1.4} aria-hidden="true" /><span><strong>{t(title)}</strong><small>{t(detail)}</small></span><ArrowUpRight size={15} strokeWidth={1.5} aria-hidden="true" />
     </button>)}</div>}
     {messages.length > 0 && <div ref={conversation} className={styles.conversation} role="log" aria-label={t("Переписка с Day AI")} aria-live="polite" aria-relevant="additions" aria-busy={busy} tabIndex={0}>
       {messages.map(message => <article className={`${styles.message} ${message.role === "user" ? styles.userMessage : ""}`} key={message.id}>
-        <span className={styles.messageLabel}>{message.role === "user" ? t("Вы") : "Day AI"}</span><p>{message.content}</p>
+        <span className={styles.messageLabel}>{message.role === "user" ? t("Вы") : message.notice ?? "Day AI"}</span><p>{message.content}</p>
       </article>)}
       {busy && <div className={styles.thinking} role="status"><span className={styles.thinkingDots} aria-hidden="true"><i /><i /><i /></span>{t("Day думает…")}</div>}
     </div>}
     <div className={styles.composeArea}>
-      {!user && <div className={styles.accountNotice}><div><strong>{t("Ваш вопрос — хорошее начало")}</strong><p>{t("Для ответа войдите в аккаунт. Day AI работает при подключённом AI-сервисе.")}</p></div><button type="button" className={styles.login} onClick={() => onRequestLogin(text)}><LogIn size={14} aria-hidden="true" />{t("Войти в аккаунт")}</button></div>}
+      {!user && <div className={styles.accountNotice}><div><strong>{t("Ваш вопрос — хорошее начало")}</strong><p>{t("Для ответа войдите в аккаунт. Без подключённого AI-сервиса доступны готовые локальные советы.")}</p></div><button type="button" className={styles.login} onClick={() => onRequestLogin(text)}><LogIn size={14} aria-hidden="true" />{t("Войти в аккаунт")}</button></div>}
       {!accountReady && <p className={styles.restoring} role="status">{t("Подготавливаем ваше пространство…")}</p>}
       {error && <div className={styles.errorBox} role="alert"><p>{error.message}</p><button type="button" onClick={() => error.needsLogin ? onRequestLogin(text) : void send(text)} disabled={busy || (!error.needsLogin && !text.trim())}>
         {error.needsLogin ? <LogIn size={13} aria-hidden="true" /> : <RotateCcw size={13} aria-hidden="true" />}{error.needsLogin ? t("Войти в аккаунт") : t("Повторить запрос")}
       </button></div>}
       <PromptInput ref={textarea} value={text} onValueChange={value => { setText(value); if (error) setError(null); onDraftChange(); }} onSubmit={send} busy={busy} submitDisabled={!accountReady || !user} />
       <label className={styles.contextChoice}><input type="checkbox" checked={share} disabled={busy} onChange={event => setShare(event.target.checked)} /><span className={styles.checkVisual} aria-hidden="true">{share && <Check size={11} />}</span><span>{t("Добавить мои задачи и итоги питания и воды за выбранный день")}</span></label>
-      <p className={styles.privacy}>{t("Сообщения и выбранный контекст отправляются в OpenAI. Day AI предлагает идеи; ваши записи меняете только вы.")}</p>
+      <p className={styles.privacy}>{t("При подключённом AI-сервисе сообщения и выбранный контекст отправляются в OpenAI. Готовые локальные советы не используют ваши записи. Ваши записи меняете только вы.")}</p>
     </div>
     <div className={styles.footer}><span>{t("Место для ваших мыслей.")}</span><span>DAY / AI BETA</span></div>
   </section>;

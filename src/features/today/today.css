@@ -229,3 +229,4 @@
   .today-next.has-next .today-next-note { grid-column:2; grid-row:3; margin-top:4px; font-size:10px; }
   .today-next.has-next .today-next-action { display:none; }
 }
+.today-calendar-actions { display:flex; align-items:center; gap:4px; flex-shrink:0; }

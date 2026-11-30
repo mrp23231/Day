@@ -131,8 +131,8 @@ export function FocusDock(){
   if(!session||!task)return null;
   const waiting=session.phase==="waiting",paused=session.phase==="paused",finished=session.phase==="finished";
   const status=waiting?focusRemaining(session,now)>0?t("До начала"):t("Можно начинать"):paused?t("На паузе"):finished?t("Фокус завершён"):t("В фокусе");
-  return <aside className="focus-dock" aria-label={t("Текущий фокус")}>
-    <button className="focus-dock-open" aria-label={t("Открыть фокус: {title}",{title:task.title})} onClick={()=>launch()}><span className="focus-dock-icon"><Crosshair size={19}/></span><span className="focus-dock-copy"><small>{status}</small><strong>{task.title}</strong></span><span className="focus-dock-time" aria-hidden="true">{formatFocusTime(focusRemaining(session,now))}</span></button>
+  return <aside className="focus-dock" data-phase={session.phase} aria-label={t("Текущий фокус")}>
+    <button className="focus-dock-open" aria-label={t("Открыть фокус: {title}",{title:task.title})} onClick={()=>launch()}><span key={session.phase} className="focus-dock-icon" aria-hidden="true">{paused?<Pause size={19}/>:finished?<Check size={19}/>:waiting?<Timer size={19}/>:<Crosshair size={19}/>}</span><span className="focus-dock-copy"><small>{status}</small><strong>{task.title}</strong></span><span className="focus-dock-time" aria-hidden="true">{formatFocusTime(focusRemaining(session,now))}</span></button>
     {session.phase==="running"?<button className="focus-dock-control" onClick={pause} aria-label={t("Поставить фокус на паузу")}><Pause size={17}/></button>:paused?<button className="focus-dock-control" onClick={resume} aria-label={t("Продолжить фокус")}><Play size={17}/></button>:null}
   </aside>;
 }

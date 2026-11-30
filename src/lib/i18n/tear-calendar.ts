@@ -1,0 +1,27 @@
+import type { Messages } from "./types";
+
+export const tearCalendarMessages: Messages = {
+  "Бумажный календарь": { en: "Paper calendar", it: "Calendario di carta" },
+  "Заметки для важных дней. Перелистните месяц или выберите дату.": { en: "Notes for important days. Turn the page or choose a date.", it: "Note per i giorni importanti. Sfoglia il mese o scegli una data." },
+  "Открыть план на {date}": { en: "Open the plan for {date}", it: "Apri il programma del {date}" },
+  "Загружаем календарь…": { en: "Loading calendar…", it: "Caricamento del calendario…" },
+  "Короткие заметки сохраняются вместе с вашим пространством.": { en: "Short notes are saved with your space.", it: "Le note brevi vengono salvate nel tuo spazio." },
+  "Не удалось сохранить заметку. Проверьте свободное место и попробуйте ещё раз.": { en: "Couldn't save the note. Check your free storage space and try again.", it: "Impossibile salvare la nota. Controlla lo spazio libero e riprova." },
+  "Заметка": { en: "Note", it: "Nota" },
+  "Заметки месяца": { en: "This month's notes", it: "Note del mese" },
+  "Выберите день и запишите важное.": { en: "Choose a day and note what matters.", it: "Scegli un giorno e annota ciò che conta." },
+  "Ещё заметок: {count}": { en: "More notes: {count}", it: "Altre note: {count}" },
+  "Редактировать заметку": { en: "Edit note", it: "Modifica nota" },
+  "Прикрепить заметку": { en: "Pin a note", it: "Aggiungi una nota" },
+  "Предыдущий месяц": { en: "Previous month", it: "Mese precedente" },
+  "Оторвать лист месяца": { en: "Tear off this month", it: "Strappa il foglio del mese" },
+  "Потяните за край листа": { en: "Pull the edge to turn the page", it: "Tira il bordo per voltare pagina" },
+  "Запишите пару слов…": { en: "Write a few words…", it: "Scrivi qualche parola…" },
+  "Цвет бумаги": { en: "Paper shade", it: "Tonalità della carta" },
+  "Тёплая бумага": { en: "Warm paper", it: "Carta calda" },
+  "Светлая бумага": { en: "Light paper", it: "Carta chiara" },
+  "Серая бумага": { en: "Gray paper", it: "Carta grigia" },
+  "Серебристая бумага": { en: "Silver paper", it: "Carta argentata" },
+  "Удалить заметку": { en: "Remove note", it: "Rimuovi nota" },
+  "Сохранить заметку": { en: "Save note", it: "Salva nota" },
+};

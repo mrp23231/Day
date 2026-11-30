@@ -13,7 +13,9 @@ it("preserves daily reviews through the existing RPC's preferences JSON envelope
 });
 it("loads older cloud copies with no review envelope",()=>{
   const old=JSON.parse(JSON.stringify(emptyData()));delete old.reviews;
+  delete old.preferences.calendarNotes;
   expect(decodeCloudState(old).reviews).toEqual([]);
+  expect(decodeCloudState(old).preferences.calendarNotes).toEqual({});
 });
 it("rejects malformed cloud reviews instead of silently erasing them",()=>{
   const data=emptyData();const remote={...data,preferences:{...data.preferences,dayReviews:[{date:"bad"}]}};
@@ -41,4 +43,18 @@ it("syncs only successfully uploaded image references and keeps originals intact
   expect(payload.preferences.cloudPhotoIds).toEqual([uploaded]);
   expect(decodeCloudState(payload).preferences.personalPhotos).toEqual({avatar:uploaded});
   expect(data.preferences.personalPhotos.space).toBe(pending);
+});
+
+it("preserves calendar notes through the existing RPC preferences JSON", () => {
+  const data = emptyData();
+  data.preferences.calendarNotes = {
+    "2026-11-29": { text: "Прогулка в парке", color: "sky" },
+    "2026-12-01": { text: "Новая глава", color: "yellow" },
+  };
+  const payload = encodeCloudState(data);
+  const fromRpc = { version: 1, preferences: payload.preferences, tasks: payload.tasks, foods: payload.foods, water: payload.water, habits: payload.habits };
+  expect(decodeCloudState(JSON.parse(JSON.stringify(fromRpc))).preferences.calendarNotes).toEqual({
+    "2026-11-29": { text: "Прогулка в парке", color: "sky" },
+    "2026-12-01": { text: "Новая глава", color: "yellow" },
+  });
 });

@@ -36,7 +36,10 @@
 - [x] Deploy checked source commit `4eaa4ec` through the existing Git integration; Vercel status reports success.
 - [x] Verify public home/settings and auth initiation; document remaining live checks.
 - [x] Save intended production Supabase URL/public key; keep the old integration scoped to Preview.
-- [ ] Rebuild with the corrected environment; repeat authentication and email delivery checks.
+- [x] Rebuild with the corrected environment and verify published Google initiation uses the intended Supabase callback.
+- [ ] Complete Google authentication and real email delivery checks.
+
+29 November: production commit `91d2190` deployed successfully as `7cXgQQT98FiZ3rnEBaeMeEuEV58i`. Public Day now reaches Google with the intended callback; Google still rejects it with `redirect_uri_mismatch`. Owner access to that existing OAuth client and custom SMTP remain required.
 
 ## Status — 28 November 2026
 

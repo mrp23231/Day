@@ -7,16 +7,16 @@ export function apiError(message:string,status=400,locale:Locale="ru") {
   return NextResponse.json({error:getTranslator(locale)(message)},{status,headers:{"Cache-Control":"no-store"}});
 }
 
-export async function authorizeAI(locale:Locale="ru",configuration?:{configured:boolean;unavailableMessage:string}) {
-  const configured=configuration?.configured??Boolean(process.env.OPENAI_API_KEY);
-  if(!configured)return {error:apiError(configuration?.unavailableMessage??"Day AI пока не подключён. Для работы нужен ключ OpenAI на сервере. Остальные функции Day доступны.",503,locale)};
+export type AIAuthResult = { user: { id: string } };
+
+export async function authorizeAI(locale:Locale="ru"):Promise<AIAuthResult | {error:ReturnType<typeof apiError>}> {
   try {
     const client=await withNetworkDeadline(serverSupabase());
     if(!client)return {error:apiError("Сначала нужно подключить облачный аккаунт Day.",503,locale)};
     const {data:{user},error}=await withNetworkDeadline(client.auth.getUser());
     if(error||!user)return {error:apiError("Войдите в аккаунт, чтобы использовать Day AI.",401,locale)};
     const limit=await withNetworkDeadline(client.rpc("consume_ai_request"));
-    if(limit.error)return {error:apiError("Сервис временно недоступен. Попробуйте позже.",503,locale)};
+    if(limit.error||typeof limit.data!=="boolean")return {error:apiError("Сервис временно недоступен. Попробуйте позже.",503,locale)};
     if(!limit.data)return {error:apiError("Слишком много запросов. Сделайте небольшую паузу и попробуйте через 10 минут.",429,locale)};
     return {user};
   } catch {

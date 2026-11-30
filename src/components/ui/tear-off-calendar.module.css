@@ -1,0 +1,127 @@
+.root {
+  display: grid;
+  grid-template-columns: minmax(170px, .64fr) minmax(0, 1.36fr);
+  gap: 14px;
+  width: 100%;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 25px;
+  background: var(--surface-alt);
+  color: var(--foreground);
+  isolation: isolate;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+.root :global(.toc-sidebar) { display: flex; flex-direction: column; min-width: 0; border-radius: 18px; padding: 20px; background: var(--toc-accent); color: var(--primary-foreground); box-shadow: inset 0 1px 0 #ffffff20; }
+.root :global(.toc-side-top) { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; font-size: 10px; }
+.root :global(.toc-side-top > span) { opacity: .75; text-transform: uppercase; letter-spacing: .07em; }
+.root :global(.toc-side-top button) { min-height: 32px; border: 1px solid currentColor; border-radius: 99px; padding: 3px 10px; background: transparent; color: inherit; font-size: 10px; }
+.root :global(.toc-date-identity) { display: flex; flex-direction: column; align-items: center; margin: 22px 0 32px; }
+.root :global(.toc-date-identity strong) { font-size: clamp(78px, 11vw, 124px); font-weight: 550; line-height: 1; letter-spacing: -.085em; font-variant-numeric: tabular-nums; }
+.root :global(.toc-date-identity > span) { margin-top: 8px; max-width: 100%; font-size: 11px; text-transform: uppercase; letter-spacing: .14em; overflow-wrap: anywhere; }
+.root :global(.toc-pinned) { margin-top: auto; font-size: 11px; }
+.root :global(.toc-pinned h4) { margin: 0 0 10px; font-size: 12px; font-weight: 550; }
+.root :global(.toc-pinned p) { font-size: 11px; opacity: .65; line-height: 1.65; }
+.root :global(.toc-pinned ul) { margin: 0; padding: 0; list-style: none; }
+.root :global(.toc-pinned button) { display: flex; align-items: center; gap: 8px; min-height: 35px; width: 100%; padding: 5px 0; background: transparent; color: inherit; text-align: left; }
+.root :global(.toc-pinned button > span:first-child) { flex: none; width: 20px; opacity: .6; font-variant-numeric: tabular-nums; }
+.root :global(.toc-pinned button > span:last-child) { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.root :global(.toc-pin-action) { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 44px; margin-top: 20px; padding: 8px 0; background: transparent; color: inherit; border-bottom: 1px solid currentColor; text-align: left; font-size: 11px; }
+.root :global(.toc-sidebar button:focus-visible) { outline-color: currentColor; outline-offset: 3px; }
+.root :global(.toc-pad) { position: relative; min-width: 0; padding: 0 6px 10px 0; }
+.root :global(.toc-pad-inner) { position: relative; height: var(--paper-calendar-sheet-height,448px); isolation: isolate; }
+.root :global(.toc-stack) { position: absolute; inset: 8px 0 0; border: 1px solid var(--border); border-radius: 4px; background: var(--surface); box-shadow: 0 9px 17px -13px #0008; }
+.root :global(.toc-paper) { color: var(--foreground); background: var(--surface); border-radius: 8px 8px 3px 3px; }
+.root :global(.toc-paper::before) { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .3; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+.root :global(.toc-face-wrap) { position: absolute; inset: 0; }
+.root :global(.toc-face) { position: absolute; inset: 0; display: flex; flex-direction: column; padding: 52px 14px 8px; overflow: hidden; }
+.root :global(.toc-month-heading) { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding-bottom: 15px; }
+.root :global(.toc-month-heading h3) { min-width: 0; font-size: clamp(17px, 2.7vw, 24px); font-weight: 550; line-height: 1.3; letter-spacing: -.7px; text-transform: capitalize; }
+.root :global(.toc-month-heading > span) { flex: none; font-size: 9px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.root :global(.toc-grid) { display: flex; flex-direction: column; min-height: 0; flex: 1; }
+.root :global(.toc-weekdays),.root :global(.toc-week) { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.root :global(.toc-weekdays) { flex: none; padding: 8px 0; border-top: 1px solid var(--border); color: var(--muted); font-size: 9px; text-transform: uppercase; letter-spacing: .06em; text-align: center; }
+.root :global(.toc-week) { flex: 1; min-height: 0; }
+.root :global(.toc-cell) { position: relative; min-width: 0; min-height: 0; }
+.root :global(.toc-day) { position: relative; display: grid; place-items: center; width: 100%; height: 100%; min-height: 35px; padding: 0; border-radius: 10px; background: transparent; color: inherit; }
+.root :global(button.toc-day:hover) { background: color-mix(in srgb, var(--foreground) 5%, transparent); }
+.root :global(.toc-day:focus-visible) { outline: 2px solid var(--foreground); outline-offset: -3px; z-index: 3; }
+.root :global(.toc-num) { display: grid; place-items: center; position: relative; z-index: 1; min-width: 28px; height: 28px; border-radius: 99px; font-size: 12px; font-weight: 500; font-variant-numeric: tabular-nums; transition: transform .2s ease; }
+.root :global(.toc-cell[data-out="true"] .toc-num) { opacity: .25; }
+.root :global(.toc-cell[data-selected="true"] .toc-num) { box-shadow: inset 0 0 0 1px var(--foreground); }
+.root :global(.toc-cell[data-today="true"] .toc-num) { background: var(--toc-accent); color: var(--primary-foreground); box-shadow: none; }
+.root :global(.toc-cell[data-note="true"] .toc-num) { position: absolute; top: -1px; left: -1px; transform: scale(.66); transform-origin: top left; z-index: 2; }
+.root :global(.toc-pull) { display: flex; justify-content: center; align-items: center; flex: none; gap: 4px; height: 28px; margin-top: 6px; font-size: 8px; letter-spacing: .09em; text-transform: uppercase; color: var(--muted); pointer-events: none; }
+.root :global(.toc-zone) { position: absolute; z-index: 8; cursor: grab; touch-action: none; }
+.root :global(.toc-handle::after) { content: ""; position: absolute; left: 30%; right: 30%; bottom: 3px; height: 3px; border-radius: 99px; background: color-mix(in srgb, var(--foreground) 18%, transparent); }
+.root :global(.toc-perf) { position: absolute; left: 5px; right: 5px; height: 2px; z-index: 7; pointer-events: none; background-image: radial-gradient(circle, color-mix(in srgb, currentColor 35%, transparent) 0, color-mix(in srgb, currentColor 35%, transparent) .8px, transparent 1.1px); background-size: 6px 2px; }
+.root :global(.toc-sticky),.root :global(.toc-editor-note) { position: relative; border-radius: 2px 2px 18px 2px / 2px 2px 11px 2px; color: #292929; box-shadow: 0 9px 14px -10px #0009, 0 1px 3px #0002, inset 0 1px 0 #ffffffa0; }
+.root :global(.toc-mini-note) { position: absolute; width: 32px; height: 32px; top: 50%; left: 50%; margin: -13px 0 0 -13px; padding: 6px 3px 3px; transform: rotate(-5deg); pointer-events: none; }
+.root :global(.toc-mini-note p) { font-family: var(--toc-note-font); font-size: 5px; line-height: 1.1; max-height: 22px; overflow: hidden; overflow-wrap: anywhere; white-space: pre-wrap; }
+.root :global(.toc-pin) { display: grid; place-items: center; position: absolute; left: 50%; top: -8px; width: 22px; height: 22px; margin-left: -11px; border-radius: 50%; color: #323232; background: radial-gradient(circle at 30% 20%, #a8a8a8, #535353 45%, #252525); box-shadow: 1px 3px 3px #0004, inset 0 1px 1px #ffffff90; }
+.root :global(.toc-pin svg) { color: #ececec; stroke-width: 1.5px; }
+.root :global(.toc-mini-note .toc-pin) { top: -4px; width: 10px; height: 10px; margin-left: -5px; }
+.root :global(.toc-curl) { position: absolute; right: 0; bottom: 0; width: 28px; height: 21px; border-radius: 0 0 18px 0 / 0 0 11px 0; background: linear-gradient(318deg, #0002, transparent 60%); pointer-events: none; }
+.root :global(.toc-binding) { position: absolute; inset: 0 0 auto; z-index: 25; height: 30px; display: flex; align-items: center; justify-content: space-between; padding: 0 4px; border-radius: 8px 8px 0 0; color: var(--primary-foreground); background: var(--toc-accent); box-shadow: inset 0 1px 0 #ffffff40, 0 2px 4px #0003; }
+.root :global(.toc-binding button) { display: grid; place-items: center; width: 36px; height: 30px; padding: 0; border-radius: 5px; background: transparent; color: inherit; }
+.root :global(.toc-binding button:hover) { background: #ffffff20; }
+.root :global(.toc-binding button:focus-visible) { outline-color: currentColor; outline-offset: -3px; }
+.root :global(.toc-rivets) { display: flex; width: 45%; justify-content: space-between; }
+.root :global(.toc-rivets i) { width: 7px; height: 7px; border-radius: 50%; background: radial-gradient(circle at 30% 25%, #fff, #c9ccd3 40%, #777); box-shadow: 0 1px 2px #0005; }
+.root :global(.toc-stubs) { position: absolute; top: 28px; left: 0; right: 0; height: 14px; z-index: 22; pointer-events: none; filter: drop-shadow(0 1px 1px #0005); }
+.root :global(.toc-stubs > span) { position: absolute; inset: 0; background: var(--surface); }
+.root :global(.toc-editor) { position: absolute; inset: 36px 0 0; z-index: 26; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; padding: 20px 10px; background: color-mix(in srgb, var(--surface) 90%, transparent); backdrop-filter: blur(6px); }
+.root :global(.toc-editor h4) { max-width: 100%; margin: 0; font-size: 11px; font-weight: 500; text-align: center; text-transform: capitalize; }
+.root :global(.toc-editor-note) { width: min(205px, 75%); min-height: 180px; padding: 25px 17px 15px; transform: rotate(-1.5deg); }
+.root :global(.toc-editor-note textarea) { display: block; width: 100%; min-height: 125px; margin: 0; border: 0; outline: none; resize: none; overflow: auto; padding: 3px 0; background: transparent; color: inherit; font-family: var(--toc-note-font); font-size: 19px; line-height: 1.25; letter-spacing: -.3px; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; }
+.root :global(.toc-editor-note textarea:focus-visible) { outline: none; }
+.root :global(.toc-editor-note:focus-within) { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px var(--foreground), 0 12px 18px -9px #0005; }
+.root :global(.toc-editor-note textarea::placeholder) { color: #696969; font-size: 16px; }
+.root :global(.toc-character-count) { display: block; text-align: right; padding-top: 5px; font-size: 8px; opacity: .5; font-variant-numeric: tabular-nums; }
+.root :global(.toc-editor-tools) { display: flex; align-items: center; justify-content: center; gap: 3px; max-width: 100%; flex-wrap: wrap; border: 1px solid var(--border); border-radius: 15px; padding: 4px; background: var(--surface); box-shadow: 0 8px 18px -12px #0005; }
+.root :global(.toc-editor-tools button) { display: inline-flex; align-items: center; justify-content: center; flex: none; gap: 5px; min-width: 32px; min-height: 36px; padding: 6px; border-radius: 10px; background: transparent; color: var(--foreground); font-size: 10px; }
+.root :global(.toc-editor-tools button:hover) { background: var(--surface-alt); }
+.root :global(.toc-editor-tools .toc-save) { padding-inline: 9px; background: var(--primary); color: var(--primary-foreground); }
+.root :global(.toc-editor-tools .toc-save:hover) { opacity: .85; background: var(--primary); }
+.root :global(.toc-swatches) { display: flex; }
+.root :global(.toc-swatches button) { min-width: 26px; padding: 5px; }
+.root :global(.toc-swatches button > span) { width: 14px; height: 14px; border-radius: 99px; box-shadow: inset 0 0 0 1px #0002; }
+.root :global(.toc-swatches button[aria-pressed="true"] > span) { outline: 1px solid var(--foreground); outline-offset: 2px; }
+.root :global(.toc-restore-note) { display: flex; flex-direction: column; gap: 12px; align-items: center; justify-content: center; width: 100%; min-height: 140px; border: 1px dashed #0004; border-radius: 5px; padding: 10px; background: transparent; color: inherit; font-size: 13px; }
+.root :global(.toc-crumb) { position: absolute; left: 0; top: 0; width: var(--s); height: var(--s); border-radius: 1px; pointer-events: none; box-shadow: 0 1px 1px #0005; animation: crumb var(--d) ease-out forwards; }
+@keyframes crumb { from { transform: translate(var(--x0), var(--y0)); } to { transform: translate(var(--x1), var(--y1)) rotate(var(--r)); opacity: 0; } }
+@media (prefers-reduced-motion: no-preference) {
+  .root :global(.toc-enter) { animation: sheetIn 300ms cubic-bezier(.22, 1, .36, 1) both; }
+  .root :global(.toc-editor-note) { animation: noteIn 260ms cubic-bezier(.22, 1, .36, 1) both; }
+  .root :global(.toc-date-identity strong) { animation: numberIn 200ms ease-out both; }
+}
+@keyframes sheetIn { from { transform: translateY(-8px) rotate(-1deg); opacity: .4; } to { transform: none; opacity: 1; } }
+@keyframes noteIn { from { translate: 0 8px; scale: .97; opacity: .3; } to { translate: none; scale: 1; opacity: 1; } }
+@keyframes numberIn { from { opacity: .4; translate: 0 3px; } to { opacity: 1; translate: none; } }
+@media (max-width: 650px) {
+  .root { grid-template-columns: 1fr; gap: 10px; padding: 8px; border-radius: 19px; }
+  .root :global(.toc-sidebar) { padding: 13px 16px; border-radius: 13px; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 15px; }
+  .root :global(.toc-side-top) { grid-column: 1; }
+  .root :global(.toc-date-identity) { flex-direction: row; gap: 10px; margin: 0; grid-column: 2; grid-row: 1 / 3; }
+  .root :global(.toc-date-identity strong) { font-size: 53px; }
+  .root :global(.toc-date-identity > span) { display: none; }
+  .root :global(.toc-pinned) { display: none; }
+  .root :global(.toc-pin-action) { grid-column: 1; margin: 2px 0 0; min-height: 34px; padding: 4px 0; width: 100%; }
+  .root :global(.toc-pad-inner) { height: 408px; }
+  .root :global(.toc-month-heading h3) { font-size: 22px; }
+  .root :global(.toc-face) { padding-inline: 10px; }
+  .root :global(.toc-num) { font-size: 12px; }
+}
+@media (pointer: coarse) {
+  .root :global(.toc-binding) { height: 36px; }
+  .root :global(.toc-binding button) { min-width: 44px; min-height: 44px; }
+  .root :global(.toc-side-top button),.root :global(.toc-pin-action),.root :global(.toc-editor-tools button) { min-height: 44px; }
+  .root :global(.toc-editor-tools button) { min-width: 36px; }
+  .root :global(.toc-editor-tools) { gap: 0; padding: 2px; }
+  .root :global(.toc-zone) { min-height: 35px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .root :global(.toc-num) { transition: none; }
+  .root :global(.toc-crumb) { display: none; }
+}

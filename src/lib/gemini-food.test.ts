@@ -45,7 +45,6 @@ describe("food photo recognition with Gemini", () => {
     expect(body.systemInstruction.parts[0].text).toContain("visible ingredient portion");
     expect(body.generationConfig.responseMimeType).toBe("application/json");
     expect(body.generationConfig.responseJsonSchema.properties.ingredients.items.properties.confidence.enum).toEqual(["низкая", "средняя", "высокая"]);
-    expect(mocks.rpc).toHaveBeenCalledWith("consume_ai_request");
   });
 
   it("includes a bounded user hint as data while keeping the image and instructions separate", async () => {
@@ -78,9 +77,8 @@ describe("food photo recognition with Gemini", () => {
     vi.stubEnv("OPENAI_API_KEY", "present-but-not-selected");
     const response = await POST(request({ image, locale: "en" }));
     expect(response.status).toBe(503);
-    expect((await response.json()).error).toBe("Photo recognition is not available yet. Add food manually or try again later.");
+    expect(await response.json()).toEqual({error:"Photo recognition is not available yet. Add food manually or try again later."});
     expect(mocks.fetch).not.toHaveBeenCalled();
-    expect(mocks.server).not.toHaveBeenCalled();
   });
 
   it("does not send any photo to Gemini before successful authentication", async () => {
@@ -91,10 +89,19 @@ describe("food photo recognition with Gemini", () => {
     expect(mocks.rpc).not.toHaveBeenCalled();
   });
 
-  it("enforces the existing account quota before contacting Gemini", async () => {
+  it("enforces the account quota before contacting Gemini", async () => {
     mocks.rpc.mockResolvedValue({ data: false, error: null });
-    const response = await POST(request({ image }));
+    const response = await POST(request({ image, locale: "en" }));
     expect(response.status).toBe(429);
+    expect(await response.json()).toEqual({ error: expect.stringContaining("Too many requests") });
+    expect(mocks.fetch).not.toHaveBeenCalled();
+  });
+
+  it("does not contact Gemini when the quota check fails", async () => {
+    mocks.rpc.mockResolvedValue({ data: null, error: { message: "database unavailable" } });
+    const response = await POST(request({ image, locale: "en" }));
+    expect(response.status).toBe(503);
+    expect(await response.json()).toEqual({ error: expect.stringContaining("temporarily unavailable") });
     expect(mocks.fetch).not.toHaveBeenCalled();
   });
 
