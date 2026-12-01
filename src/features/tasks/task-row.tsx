@@ -1,7 +1,6 @@
 "use client";
 
 import { useId, useRef, useState, type TouchEvent } from "react";
-import { motion, useReducedMotion } from "motion/react";
 import { CalendarClock, CalendarDays, Pencil, X } from "lucide-react";
 import { useDay } from "@/components/day-provider";
 import { useI18n } from "@/components/i18n-provider";
@@ -22,9 +21,9 @@ export function TaskRow(props: Props) {
 function TaskActionsRow({ task, occurrenceDate, onToggle, onReschedule }: Props) {
   const { t } = useI18n();
   const { date, toggleTask, openModal, rescheduleTask } = useDay();
-  const reduced = useReducedMotion();
   const targetDate = occurrenceDate || date;
   const done = taskDone(task, targetDate);
+  const recurring = task.repeat !== "none";
   const [actionsOpen, setActionsOpen] = useState(false);
   const [draft, setDraft] = useState<{ from: string; date: string; recurring: boolean } | null>(null);
   const [error, setError] = useState("");
@@ -77,14 +76,14 @@ function TaskActionsRow({ task, occurrenceDate, onToggle, onReschedule }: Props)
         <strong>{task.title}</strong><small>{task.category}{task.priority !== "normal" && <span className={`task-priority ${task.priority}`}>{t(task.priority === "high" ? "Высокий приоритет" : "Низкий приоритет")}</span>}{task.repeat !== "none" && t(" · Повторяется")}</small>
       </button>
       {task.time && <span className="task-time">{task.time}</span>}
-      <button ref={actionButton} type="button" className="icon-button task-reschedule" disabled={done} onClick={showActions} aria-expanded={actionsOpen || !!draft} aria-controls={actionsId} aria-label={t("Перенести: {title}", { title: task.title })}><CalendarClock size={15} aria-hidden="true" /></button>
+      <button ref={actionButton} type="button" className="icon-button task-reschedule" disabled={done} onClick={showActions} aria-haspopup={recurring ? "dialog" : undefined} aria-expanded={recurring ? undefined : actionsOpen && !done} aria-controls={recurring ? undefined : actionsId} aria-label={t("Перенести: {title}", { title: task.title })}><CalendarClock size={15} aria-hidden="true" /></button>
       <button type="button" className="icon-button" onClick={() => openModal({ type: "task", item: task })} aria-label={t("Изменить: {title}", { title: task.title })}><Pencil size={12} aria-hidden="true" /></button>
     </div>
-    {actionsOpen && !done && <motion.div id={actionsId} role="group" aria-label={t("Перенос задачи")} className="task-action-tray" initial={reduced ? false : { opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: reduced ? 0 : .16 }}>
+    {!recurring && <div className="task-action-disclosure" data-open={actionsOpen && !done} aria-hidden={!actionsOpen || done} inert={!actionsOpen || done || undefined}><div className="task-action-clip"><div id={actionsId} role="group" aria-label={t("Перенос задачи")} className="task-action-tray">
       <button type="button" onClick={() => move(shiftDay(dayKey(), 1))}><CalendarClock size={14} aria-hidden="true" />{t("На завтра")}</button>
       <button type="button" onClick={() => { setError(""); setActionsOpen(false); setDraft({ from: task.date, date: task.date, recurring: false }); }}><CalendarDays size={14} aria-hidden="true" />{t("Выбрать дату")}</button>
       <button type="button" className="task-action-dismiss" onClick={() => { setActionsOpen(false); actionButton.current?.focus(); }} aria-label={t("Скрыть действия задачи")}><X size={14} aria-hidden="true" /></button>
-    </motion.div>}
+    </div></div></div>}
     {draft && <Dialog open onClose={() => setDraft(null)} title={t(draft.recurring ? "Повторяющаяся задача" : "Перенос задачи")} description={t(draft.recurring ? "Эта задача повторяется. Редактор изменяет всю серию; выполненные дни и исключения сохраняются." : "Выберите новую дату и сохраните перенос.")}>
       {draft.recurring ? <div className="task-reschedule-footer"><Button onClick={() => { setDraft(null); openModal({ type: "task", item: task }); }}>{t("Изменить серию")}</Button></div> : <form onSubmit={event => {
         event.preventDefault();

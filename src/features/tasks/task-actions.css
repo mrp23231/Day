@@ -4,6 +4,10 @@
 .task-action-main>.icon-button:hover { color:var(--foreground); }
 .task-action-main>.icon-button:disabled { opacity:.3; cursor:default; }
 .task-action-main>.task-detail { touch-action:pan-y; }
+.task-action-main .task-detail small { flex-wrap:wrap; }
+.task-action-disclosure { display:grid; grid-template-rows:0fr; opacity:0; transform:translateY(-4px); transition:grid-template-rows .18s ease,opacity .14s ease,transform .18s ease; }
+.task-action-disclosure[data-open="true"] { grid-template-rows:1fr; opacity:1; transform:none; }
+.task-action-clip { min-height:0; overflow:hidden; }
 .task-action-tray { display:flex; align-items:center; gap:6px; margin:9px 0 0 28px; padding:6px; border:1px solid var(--border); border-radius:12px; background:var(--surface-alt); }
 .task-action-tray button { display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:38px; padding:5px 10px; background:transparent; color:var(--foreground); border-radius:8px; font-size:11px; }
 .task-action-tray button:hover { background:var(--surface); }
@@ -12,12 +16,19 @@
 .task-reschedule-date { display:block; width:100%; min-height:46px; padding:10px 12px; border:1px solid var(--border); border-radius:10px; background:var(--surface); color:var(--foreground); font:inherit; color-scheme:light dark; }
 .task-reschedule-footer { display:flex; justify-content:flex-end; gap:8px; margin-top:22px; }
 .task-reschedule-error { color:var(--foreground); font-size:12px; margin-top:10px; }
-@media (max-width:480px) {
-  .task-action-main { gap:6px; }
-  .task-action-main>.icon-button { width:28px; }
-  .task-action-tray { gap:2px; margin-left:0; }
-  .task-action-tray button { padding-inline:8px; }
+@media (max-width:760px) {
+  .task-action-main { display:grid; grid-template-columns:44px minmax(0,1fr) 44px 44px; column-gap:6px; row-gap:0; }
+  .task-action-main>.day-check { grid-column:1; grid-row:1 / span 2; }
+  .task-action-main .day-check-target { width:44px; height:44px; }
+  .task-action-main>.task-detail { grid-column:2; grid-row:1; }
+  .task-action-main>.task-time { grid-column:2; grid-row:2; margin-top:4px; }
+  .task-action-main>.icon-button { width:44px; height:44px; }
+  .task-action-main>.task-reschedule { grid-column:3; grid-row:1 / span 2; }
+  .task-action-main>.icon-button:last-child { grid-column:4; grid-row:1 / span 2; }
+  .task-action-tray { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)) 44px; gap:4px; margin-left:0; }
+  .task-action-tray button { min-width:0; min-height:44px; padding-inline:6px; white-space:normal; overflow-wrap:anywhere; }
+  .task-action-tray .task-action-dismiss { width:44px; margin-left:0; }
 }
 @media (prefers-reduced-motion:reduce) {
-  .task-action-tray { animation:none; transition:none; }
+  .task-action-disclosure { animation:none; transition:none; transform:none; }
 }

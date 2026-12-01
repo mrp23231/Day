@@ -48,6 +48,41 @@ beforeEach(() => { localStorage.clear(); external.notifications = []; external.l
 afterEach(cleanup);
 
 describe("daily task actions", () => {
+  it.each(["move", "completion"] as const)("can retry %s Undo after a durable write fails without losing later edits", async action => {
+    start();
+    if (action === "move") act(() => { current.rescheduleTask(original.id, original.date, "2027-02-28"); });
+    else await userEvent.click(screen.getByRole("checkbox"));
+    const revert = undo()!;
+    act(() => current.update(data => ({ ...data, tasks: data.tasks.map(task => ({ ...task, title: "Уточнённая задача" })) })));
+    const before = current.data;
+    const saved = stored();
+    const write = vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => { throw new DOMException("full", "QuotaExceededError"); });
+    try {
+      act(() => { expect(() => revert()).toThrow("Не хватает места"); });
+      expect(current.data).toEqual(before);
+      expect(stored()).toEqual(saved);
+    } finally { write.mockRestore(); }
+    act(() => { void revert(); });
+    expect(stored().tasks[0]).toEqual({ ...original, title: "Уточнённая задача" });
+    act(() => current.update(data => ({ ...data, tasks: data.tasks.map(task => ({ ...task, date: "2027-03-04" })) })));
+    const newer = current.data;
+    act(() => { void revert(); });
+    expect(current.data).toEqual(newer);
+  });
+
+  it("closes task actions with Escape and keeps keyboard focus on their control", async () => {
+    start();
+    const opener = screen.getByRole("button", { name: "Перенести: Забрать заказ" });
+    await userEvent.click(opener);
+    expect(screen.getByRole("group", { name: "Перенос задачи" })).toBeTruthy();
+    await userEvent.tab();
+    await userEvent.tab();
+    expect(document.activeElement?.textContent).toBe("На завтра");
+    await userEvent.keyboard("{Escape}");
+    expect(screen.queryByRole("group", { name: "Перенос задачи" })).toBeNull();
+    expect(document.activeElement).toBe(opener);
+    expect(opener.getAttribute("aria-expanded")).toBe("false");
+  });
   it.each(["today", "planner"] as const)("keeps keyboard focus in the %s plan after the rescheduled row disappears", async surface => {
     start({ ...original, date: dayKey() }, surface);
     await userEvent.click(screen.getByRole("button", { name: "Перенести: Забрать заказ" }));
@@ -145,7 +180,10 @@ describe("daily task actions", () => {
   it("routes repeating task schedule changes to the series editor without moving history", async () => {
     start({ ...original, repeat: "weekly", excludedDates: ["2026-10-19"] });
     const before = stored();
-    await userEvent.click(screen.getByRole("button", { name: "Перенести: Забрать заказ" }));
+    const opener = screen.getByRole("button", { name: "Перенести: Забрать заказ" });
+    expect(opener.getAttribute("aria-haspopup")).toBe("dialog");
+    expect(opener.getAttribute("aria-controls")).toBeNull();
+    await userEvent.click(opener);
     expect(screen.getByRole("dialog").textContent).toContain("всю серию");
     await userEvent.click(screen.getByRole("button", { name: "Изменить серию" }));
     expect(current.modal).toEqual({ type: "task", item: before.tasks[0] });

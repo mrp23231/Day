@@ -22,25 +22,30 @@ export function showNotification(message: string, options: NotifyOptions = {}, l
   let started = false;
   const generation = notificationGeneration;
   const action = options.action;
+  const loading = { type: "loading" as const, title: t("Выполняем…"), description: "", action: null };
+  function performAction(): typeof loading {
+    if (!started) {
+      started = true;
+      // Ding actions are synchronous patches. Run the app action after this
+      // patch so its own notification cannot be dismissed by Ding's handler.
+      void Promise.resolve().then(() => {
+        if (generation === notificationGeneration) return action?.onClick();
+      }).then(
+        () => { if (generation === notificationGeneration) toast.update(caller, { type: "success", title: t("Готово"), description: "", action: null }); },
+        () => {
+          if (generation !== notificationGeneration) return;
+          started = false;
+          toast.update(caller, { type: "error", title: t("Не удалось выполнить действие"), description: t("Попробуйте ещё раз."), action: { label: t("Попробовать снова"), onClick: performAction } });
+        },
+      );
+    }
+    return loading;
+  }
   caller = toast[options.kind ?? "success"](message, {
     description: options.description,
     action: action ? {
       label: action.label,
-      onClick: () => {
-        if (!started) {
-          started = true;
-          // Ding actions are synchronous patches. Run the app action after this
-          // patch so its own notification cannot be dismissed by Ding's handler.
-          void Promise.resolve().then(() => {
-            if (generation === notificationGeneration) return action.onClick();
-          }).then(
-            () => { if (generation === notificationGeneration) toast.update(caller, { type: "success", title: t("Готово"), description: "", action: null }); },
-            () => { if (generation === notificationGeneration) toast.update(caller, { type: "error", title: t("Не удалось выполнить действие"), description: t("Попробуйте ещё раз."), action: null }); },
-          );
-        }
-        // Caller-owned updates above cannot overwrite a newer notification.
-        return { type: "loading", title: t("Выполняем…"), description: "", action: null };
-      },
+      onClick: performAction,
     } : undefined,
   });
 }

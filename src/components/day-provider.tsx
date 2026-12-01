@@ -135,8 +135,8 @@ export function DayProvider({children}:{children:ReactNode}) {
     taskCompletions.current.set(key,{id,date:target,done:!wasDone,token});
     const action={label:"Отменить",onClick:()=>{
       if(started.scope!==scope.current||started.resetVersion!==resetEpoch.current||taskCompletions.current.get(key)?.token!==token)return;
-      taskCompletions.current.delete(key);
       update(d=>({...d,tasks:d.tasks.map(item=>item.id!==id||!taskOnDate(item,target)||taskDone(item,target)===wasDone?item:{...item,completedDates:wasDone?[...item.completedDates,target]:item.completedDates.filter(value=>value!==target)})}),{...started,persist:true});
+      taskCompletions.current.delete(key);
     }};
     const celebrationKey=`${scope.current}:${target}`;
     if(celebrate&&!celebrated.current.has(celebrationKey)){
@@ -161,8 +161,8 @@ export function DayProvider({children}:{children:ReactNode}) {
       taskMoves.current.set(id,{date:toDate,token});
       notify("Задача перенесена",{action:{label:"Отменить",onClick:()=>{
         if(started.scope!==scope.current||started.resetVersion!==resetEpoch.current||taskMoves.current.get(id)?.token!==token)return;
-        taskMoves.current.delete(id);
         update(d=>({...d,tasks:d.tasks.map(task=>task.id===id&&task.repeat==="none"&&task.date===toDate&&!taskDone(task,toDate)?{...task,date:fromDate}:task)}),{...started,persist:true});
+        taskMoves.current.delete(id);
       }}});
       return true;
     }catch(error){notify("Не удалось перенести задачу",{kind:"error",description:error instanceof Error?error.message:undefined});return false;}
