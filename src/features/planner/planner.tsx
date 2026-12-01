@@ -91,6 +91,7 @@ export function Planner() {
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("all");
   const reducedMotion = useReducedMotion();
+  const agendaHeading = useRef<HTMLDivElement>(null);
   const dateTasks = useMemo(() => {
     const dates = new Set([date, ...weekDays(date)]);
     if (view === "month") calendarMonthDays(date).forEach(day => dates.add(day));
@@ -136,9 +137,9 @@ export function Planner() {
       <motion.div key={view} initial={reducedMotion ? false : { opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: reducedMotion ? 0 : 0.18 }}>
         {view === "day" ? <>
           <WeekStrip />
-          <div className={styles.agendaHeading}><span>{formatDate(date, { weekday: "long", day: "numeric", month: "long" })}</span><span>{t("{completed} из {total} выполнено", { completed: tasks.filter(task => taskDone(task, date)).length, total: tasks.length })}</span></div>
+          <div ref={agendaHeading} tabIndex={-1} className={styles.agendaHeading}><span>{formatDate(date, { weekday: "long", day: "numeric", month: "long" })}</span><span>{t("{completed} из {total} выполнено", { completed: tasks.filter(task => taskDone(task, date)).length, total: tasks.length })}</span></div>
           <QuickTaskForm date={date} onAdd={task => { update(current => ({ ...current, tasks: [...current.tasks, task] })); setSearch(""); setFilter("all"); notify(t("Задача добавлена в план")); }} />
-          {tasks.length ? <div className="planner-task-list">{tasks.map(task => <TaskRow key={task.id} task={task} />)}</div> : <div className="planner-empty"><Empty title={search || filter !== "all" ? t("Задачи не найдены") : t("Пока нет задач")} description={search || filter !== "all" ? t("Измените поиск или фильтр.") : t("Запишите первое дело в строке выше.")} icon="task" /></div>}
+          {tasks.length ? <div className="planner-task-list">{tasks.map(task => <TaskRow key={task.id} task={task} onReschedule={() => window.requestAnimationFrame(() => agendaHeading.current?.focus({ preventScroll: true }))} />)}</div> : <div className="planner-empty"><Empty title={search || filter !== "all" ? t("Задачи не найдены") : t("Пока нет задач")} description={search || filter !== "all" ? t("Измените поиск или фильтр.") : t("Запишите первое дело в строке выше.")} icon="task" /></div>}
         </> : view === "week" ? <div className={styles.weekView}>
           {week.map(day => <div className={styles.weekColumn} key={day}>
             <button type="button" className={`${styles.weekHeading} ${day === date ? styles.selectedWeek : ""}`} aria-label={formatDate(day, { weekday: "long", day: "numeric", month: "long" })} aria-current={day === dayKey() ? "date" : undefined} onClick={() => selectDay(day)}><span>{formatDate(day, { weekday: "short" })}</span><strong>{dateFromKey(day).getDate()}</strong><DayIcon date={day} className={styles.weekImage} /></button>

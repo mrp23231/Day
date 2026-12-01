@@ -1,0 +1,23 @@
+.task-row.task-action-row { display:block; }
+.task-action-main { display:flex; align-items:center; gap:inherit; min-width:0; }
+.task-action-main>.icon-button { flex-shrink:0; width:30px; min-height:40px; color:var(--muted); }
+.task-action-main>.icon-button:hover { color:var(--foreground); }
+.task-action-main>.icon-button:disabled { opacity:.3; cursor:default; }
+.task-action-main>.task-detail { touch-action:pan-y; }
+.task-action-tray { display:flex; align-items:center; gap:6px; margin:9px 0 0 28px; padding:6px; border:1px solid var(--border); border-radius:12px; background:var(--surface-alt); }
+.task-action-tray button { display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:38px; padding:5px 10px; background:transparent; color:var(--foreground); border-radius:8px; font-size:11px; }
+.task-action-tray button:hover { background:var(--surface); }
+.task-action-tray .task-action-dismiss { margin-left:auto; padding-inline:8px; }
+.task-reschedule-label { display:block; margin-bottom:9px; font-size:13px; }
+.task-reschedule-date { display:block; width:100%; min-height:46px; padding:10px 12px; border:1px solid var(--border); border-radius:10px; background:var(--surface); color:var(--foreground); font:inherit; color-scheme:light dark; }
+.task-reschedule-footer { display:flex; justify-content:flex-end; gap:8px; margin-top:22px; }
+.task-reschedule-error { color:var(--foreground); font-size:12px; margin-top:10px; }
+@media (max-width:480px) {
+  .task-action-main { gap:6px; }
+  .task-action-main>.icon-button { width:28px; }
+  .task-action-tray { gap:2px; margin-left:0; }
+  .task-action-tray button { padding-inline:8px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .task-action-tray { animation:none; transition:none; }
+}

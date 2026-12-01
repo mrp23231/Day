@@ -22,7 +22,7 @@ export function AppShell({children}:{children:ReactNode}){
   const {urlFor}=usePersonalPhotos();
   const spacePhoto=urlFor("space"),navigationPhoto=urlFor("navigation");
   const personalStyle={"--personal-space":spacePhoto?`url("${spacePhoto}")`:undefined,"--personal-navigation":navigationPhoto?`url("${navigationPhoto}")`:undefined,"--personal-filter":data.preferences.photoTone==="mono"?"grayscale(1)":"none"} as CSSProperties;
-  const current=links.find(l=>l.href===pathname)?.label||(pathname==="/assistant"?"Day AI":"Настройки");
+  const current=links.find(l=>l.href===pathname)?.label||(pathname==="/assistant"?"Day AI":pathname==="/admin"?"Панель владельца":"Настройки");
   return (
     <div className={`app ${collapsed ? "collapsed" : ""} ${spacePhoto?"has-personal-space":""} ${navigationPhoto?"has-personal-navigation":""}`} style={personalStyle}>
       <a href="#main-content" className="skip-link">{t("Перейти к содержимому")}</a>

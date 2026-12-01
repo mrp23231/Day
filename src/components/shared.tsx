@@ -1,11 +1,10 @@
 "use client";
 import { motion, useReducedMotion } from "motion/react";
-import { ArrowRight, BookOpen, Check, ChevronLeft, ChevronRight, Heart, Leaf, Moon, Sun, Activity, Pencil, Plus, Sparkles } from "lucide-react";
+import { ArrowRight, BookOpen, Check, ChevronLeft, ChevronRight, Heart, Leaf, Moon, Sun, Activity, Plus, Sparkles } from "lucide-react";
 import { useI18n } from "./i18n-provider";
 import { useDay } from "./day-provider";
-import { dateFromKey, dayKey, shiftDay, taskDone, taskOnDate, weekDays, type Task, type Habit } from "@/lib/domain";
+import { dateFromKey, dayKey, shiftDay, taskDone, taskOnDate, weekDays, type Habit } from "@/lib/domain";
 import { Button } from "./ui/button";
-import { NeonCheckbox } from "./ui/animated-check-box";
 import type { CSSProperties, ReactNode } from "react";
 import { useState } from "react";
 import ScheduleCalendar from "./ui/schedule-calendar";
@@ -20,7 +19,7 @@ export function WeekStrip(){
   return <><ScheduleCalendar days={days} selectedDate={date} onSelectDate={setDate} monthLabel={formatDate(date,{month:"long",year:"numeric"})} label={t("Неделя в календаре")} previousLabel={t("Предыдущая неделя")} nextLabel={t("Следующая неделя")} onPrevious={()=>setDate(shiftDay(date,-7))} onNext={()=>setDate(shiftDay(date,7))} onExpand={()=>setExpanded(true)} expandLabel={t("Обзор дня")} action={<DayIconButton date={date}/>}/>{expanded&&<CalendarDayCard date={date} onClose={()=>setExpanded(false)}/>}</>;
 }
 export function DatePicker(){const {t}=useI18n();const {date,setDate}=useDay();return <div className="date-picker"><button className="icon-button" onClick={()=>setDate(shiftDay(date,-1))} aria-label={t("Предыдущий день")}><ChevronLeft size={17}/></button><input type="date" value={date} onChange={e=>{if(e.target.value)setDate(e.target.value);}} aria-label={t("Выбрать дату")}/><button className="icon-button" onClick={()=>setDate(shiftDay(date,1))} aria-label={t("Следующий день")}><ChevronRight size={17}/></button></div>;}
-export function TaskRow({task,occurrenceDate,onToggle}:{task:Task;occurrenceDate?:string;onToggle?:(checked:boolean)=>void}){const {t}=useI18n();const {date,toggleTask,openModal}=useDay();const targetDate=occurrenceDate||date;const done=taskDone(task,targetDate);return <div className={`task-row ${done?"done":""}`}><NeonCheckbox checked={done} onChange={()=>{toggleTask(task.id,targetDate);onToggle?.(!done);}} aria-label={t("Выполнить: {title}",{title:task.title})}/><button className="task-detail" onClick={()=>openModal({type:"task",item:task})}><strong>{task.title}</strong><small>{task.category}{task.priority!=="normal"&&<span className={`task-priority ${task.priority}`}>{t(task.priority==="high"?"Высокий приоритет":"Низкий приоритет")}</span>}{task.repeat!=="none"&&t(" · Повторяется")}</small></button>{task.time&&<span className="task-time">{task.time}</span>}<button className="icon-button" onClick={()=>openModal({type:"task",item:task})} aria-label={t("Изменить: {title}",{title:task.title})}><Pencil size={12}/></button></div>;}
+export { TaskRow } from "@/features/tasks/task-row";
 export const habitIcons={leaf:Leaf,book:BookOpen,activity:Activity,moon:Moon,heart:Heart,sun:Sun};
 export function HabitIcon({habit}:{habit:Habit}){const Icon=habitIcons[habit.icon];return <span className="habit-icon"><Icon size={17} strokeWidth={1.6}/></span>;}
 export function Empty({title,description,action,onAction,compact=false,icon="leaf"}:{title:string;description:string;action?:string;onAction?:()=>void;compact?:boolean;icon?:"leaf"|"task"|"sparkles"}){const Icon=icon==="task"?Check:icon==="sparkles"?Sparkles:Leaf;return <div className={`empty-state ${compact?"compact":""}`}><Icon size={25} strokeWidth={1.3}/><h3>{title}</h3><p>{description}</p>{action&&<Button variant="secondary" size="sm" onClick={onAction}><Plus size={13}/>{action}</Button>}</div>;}

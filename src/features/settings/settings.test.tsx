@@ -6,6 +6,7 @@ import { emptyData } from "@/lib/domain";
 import { Settings } from "./settings";
 import { I18nProvider } from "@/components/i18n-provider";
 const mocks = vi.hoisted(() => ({ day: {} as Record<string, unknown>, signOut: vi.fn(), fetch: vi.fn(), notify: vi.fn() }));
+vi.mock("@/features/admin/admin-entry", () => ({ AdminEntry: () => null }));
 vi.mock("@/components/day-provider", () => ({ useDay: () => mocks.day }));
 vi.mock("@/lib/supabase/client", () => ({ getSupabase: () => ({ auth: { signOut: mocks.signOut } }) }));
 vi.mock("./appearance", () => ({ AppearanceSettings: () => null }));

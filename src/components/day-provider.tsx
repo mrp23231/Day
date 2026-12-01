@@ -2,7 +2,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import type { User, AuthChangeEvent, Session } from "@supabase/supabase-js";
 import { WifiOff } from "lucide-react";
-import { appDataSchema, dayKey, emptyData, readSavedData, waterSchema, type AppData, type ModalState, type Preferences } from "@/lib/domain";
+import { appDataSchema, dateSchema, dayKey, emptyData, readSavedData, taskDone, taskOnDate, waterSchema, type AppData, type ModalState, type Preferences } from "@/lib/domain";
 import { I18nProvider } from "./i18n-provider";
 import { getTranslator } from "@/lib/i18n";
 import { getSupabase } from "@/lib/supabase/client";
@@ -19,7 +19,7 @@ import { isCloudConflict, type CloudStatus } from "@/lib/cloud-sync";
 import DingToast from "@/components/ui/ding-toast";
 import { dismissNotifications, showNotification, type NotifyOptions } from "@/lib/notifications";
 
-type DayContextType={ data:AppData; update:(fn:(data:AppData)=>AppData,options?:{persist?:boolean;scope?:string;resetVersion?:number})=>AppData; ready:boolean; authReady:boolean; resetVersion:number; date:string; setDate:(date:string)=>void; modal:ModalState; openModal:(modal:ModalState)=>void; closeModal:()=>void; notify:(message:string,options?:NotifyOptions)=>void; addWater:(amount:number)=>void; toggleTask:(id:string,date?:string)=>void; toggleHabit:(id:string,date?:string)=>void; setPreferences:(p:Partial<Preferences>)=>void; resolvedTheme:ThemeMode; setTheme:(theme:Preferences["theme"],origin?:ThemeRevealOrigin)=>void; user:User|null; syncCloud:()=>Promise<void>; restoreCloud:()=>Promise<void>; syncing:boolean; cloudStatus:CloudStatus; exportData:()=>void; importData:(incoming:AppData)=>void; exportPreviousData:()=>void; hasLocalBackup:boolean; resetData:()=>void; storageError:string; };
+type DayContextType={ data:AppData; update:(fn:(data:AppData)=>AppData,options?:{persist?:boolean;scope?:string;resetVersion?:number})=>AppData; ready:boolean; authReady:boolean; resetVersion:number; date:string; setDate:(date:string)=>void; modal:ModalState; openModal:(modal:ModalState)=>void; closeModal:()=>void; notify:(message:string,options?:NotifyOptions)=>void; addWater:(amount:number)=>void; toggleTask:(id:string,date?:string)=>void; rescheduleTask:(id:string,fromDate:string,toDate:string)=>boolean; toggleHabit:(id:string,date?:string)=>void; setPreferences:(p:Partial<Preferences>)=>void; resolvedTheme:ThemeMode; setTheme:(theme:Preferences["theme"],origin?:ThemeRevealOrigin)=>void; user:User|null; syncCloud:()=>Promise<void>; restoreCloud:()=>Promise<void>; syncing:boolean; cloudStatus:CloudStatus; exportData:()=>void; importData:(incoming:AppData)=>void; exportPreviousData:()=>void; hasLocalBackup:boolean; resetData:()=>void; storageError:string; };
 const Context=createContext<DayContextType|null>(null);
 const GUEST_KEY="day-data-v1";
 export function DayProvider({children}:{children:ReactNode}) {
@@ -54,6 +54,8 @@ export function DayProvider({children}:{children:ReactNode}) {
   const blocked=useRef(false);
   const balloons=useRef<BalloonsHandle>(null);
   const celebrated=useRef(new Set<string>());
+  const taskMoves=useRef(new Map<string,{date:string;token:symbol}>());
+  const taskCompletions=useRef(new Map<string,{id:string;date:string;done:boolean;token:symbol}>());
   const notify=useCallback((message:string,options?:NotifyOptions)=>{const t=getTranslator(currentData.current.preferences.language);showNotification(t(message),options?{...options,description:options.description?t(options.description):undefined,action:options.action?{...options.action,label:t(options.action.label)}:undefined}:undefined,currentData.current.preferences.language);},[]);
   const closeModal=useCallback(()=>openModal(null),[]);
   useEffect(()=>{
@@ -83,7 +85,7 @@ export function DayProvider({children}:{children:ReactNode}) {
       const nextScope=session?.user?`day-user-${session.user.id}`:GUEST_KEY;
       if(nextScope===scope.current){if(!session?.user)setAuthReady(true);if(recovery)openModal({type:"auth"});return;}
       setAuthReady(!session?.user);
-      dismissNotifications();scope.current=nextScope;generation.current++;mutation.current=0;revision.current=0;dirty.current=false;baselineKnown.current=false;cloudConflict.current=false;cloudResetPending.current=false;blocked.current=false;setStorageError("");setSyncing(false);setCloudStatus(session?.user?"pending":"local");setStorageScope(nextScope);openModal(recovery?{type:"auth"}:null);
+      dismissNotifications();taskMoves.current.clear();taskCompletions.current.clear();scope.current=nextScope;generation.current++;mutation.current=0;revision.current=0;dirty.current=false;baselineKnown.current=false;cloudConflict.current=false;cloudResetPending.current=false;blocked.current=false;setStorageError("");setSyncing(false);setCloudStatus(session?.user?"pending":"local");setStorageScope(nextScope);openModal(recovery?{type:"auth"}:null);
       setHasLocalBackup(false);
       try{
         setHasLocalBackup(!!localStorage.getItem(`${nextScope}:backup`));
@@ -113,19 +115,57 @@ export function DayProvider({children}:{children:ReactNode}) {
     // Write the pending marker before primary data, so a reload never mistakes unsaved work for a clean copy.
     try{if(scope.current!==GUEST_KEY)localStorage.setItem(`${scope.current}:dirty`,"1");if(options?.persist)localStorage.setItem(scope.current,JSON.stringify(next));}
     catch{if(options?.persist)throw new Error(getTranslator(currentData.current.preferences.language)("Не хватает места для сохранения. Экспортируйте данные в настройках."));setStorageError("Не хватает места для сохранения. Экспортируйте данные в настройках.");}
+    // Invalidate only the affected task action, including edits made by other screens.
+    // Tokens prevent an old Undo from matching a later date/toggle that happens to look identical.
+    const tasksById=new Map(next.tasks.map(task=>[task.id,task]));
+    for(const [id,action] of taskMoves.current){const task=tasksById.get(id);if(!task||task.repeat!=="none"||task.date!==action.date||taskDone(task,action.date))taskMoves.current.delete(id);}
+    for(const [key,action] of taskCompletions.current){const task=tasksById.get(action.id);if(!task||!taskOnDate(task,action.date)||taskDone(task,action.date)!==action.done)taskCompletions.current.delete(key);}
     if(scope.current!==GUEST_KEY){dirty.current=true;setCloudStatus(!navigator.onLine?"offline":cloudConflict.current?"conflict":"pending");}
     mutation.current++;setData(next);return next;
   },[setData]);
   function addWater(amount:number){const entry=waterSchema.parse({id:crypto.randomUUID(),date:date||dayKey(),amount,time:new Date().toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"})});update(d=>({...d,water:[...d.water,entry]}));notify(getTranslator(currentData.current.preferences.language)("Добавлено {amount} мл воды",{amount}),{action:{label:"Отменить",onClick:()=>{update(d=>({...d,water:d.water.filter(item=>item.id!==entry.id)}));}}});}
   function toggleTask(id:string,target=date||dayKey()){
-    const celebrate=shouldCelebrateTasks(data.tasks,id,target,dayKey());
+    if(viewGeneration!==generation.current||storageScope!==scope.current)return;
+    const task=currentData.current.tasks.find(item=>item.id===id);
+    if(!task)return;
+    const wasDone=taskDone(task,target),key=`${id}:${target}`,token=Symbol();
+    const started={scope:storageScope,resetVersion};
+    const celebrate=shouldCelebrateTasks(currentData.current.tasks,id,target,dayKey());
     update(d=>({...d,tasks:d.tasks.map(t=>t.id!==id?t:{...t,completedDates:t.completedDates.includes(target)?t.completedDates.filter(v=>v!==target):[...t.completedDates,target]})}));
-    const key=`${scope.current}:${target}`;
-    if(celebrate&&!celebrated.current.has(key)){
-      celebrated.current.add(key);
-      notify("Все задачи на сегодня выполнены. Отличная работа!");
+    taskCompletions.current.set(key,{id,date:target,done:!wasDone,token});
+    const action={label:"Отменить",onClick:()=>{
+      if(started.scope!==scope.current||started.resetVersion!==resetEpoch.current||taskCompletions.current.get(key)?.token!==token)return;
+      taskCompletions.current.delete(key);
+      update(d=>({...d,tasks:d.tasks.map(item=>item.id!==id||!taskOnDate(item,target)||taskDone(item,target)===wasDone?item:{...item,completedDates:wasDone?[...item.completedDates,target]:item.completedDates.filter(value=>value!==target)})}),{...started,persist:true});
+    }};
+    const celebrationKey=`${scope.current}:${target}`;
+    if(celebrate&&!celebrated.current.has(celebrationKey)){
+      celebrated.current.add(celebrationKey);
+      notify("Все задачи на сегодня выполнены. Отличная работа!",{action});
       void balloons.current?.launchAnimation();
-    }
+    }else notify(wasDone?"Отметка выполнения снята":"Задача выполнена",{action});
+  }
+  function rescheduleTask(id:string,fromDate:string,toDate:string):boolean{
+    if(viewGeneration!==generation.current||storageScope!==scope.current)return false;
+    const started={scope:storageScope,resetVersion};
+    const token=Symbol();
+    try{
+      if(!dateSchema.safeParse(toDate).success)throw new Error("Выберите корректную дату.");
+      if(fromDate===toDate)throw new Error("Выберите другую дату.");
+      update(d=>{
+        const task=d.tasks.find(item=>item.id===id);
+        if(!task||task.repeat!=="none"||task.date!==fromDate||taskDone(task,fromDate))throw new Error("Задача изменилась. Откройте её заново.");
+        if(taskDone(task,toDate))throw new Error("На эту дату задача уже отмечена выполненной. Выберите другую дату.");
+        return {...d,tasks:d.tasks.map(item=>item.id===id?{...item,date:toDate}:item)};
+      },{...started,persist:true});
+      taskMoves.current.set(id,{date:toDate,token});
+      notify("Задача перенесена",{action:{label:"Отменить",onClick:()=>{
+        if(started.scope!==scope.current||started.resetVersion!==resetEpoch.current||taskMoves.current.get(id)?.token!==token)return;
+        taskMoves.current.delete(id);
+        update(d=>({...d,tasks:d.tasks.map(task=>task.id===id&&task.repeat==="none"&&task.date===toDate&&!taskDone(task,toDate)?{...task,date:fromDate}:task)}),{...started,persist:true});
+      }}});
+      return true;
+    }catch(error){notify("Не удалось перенести задачу",{kind:"error",description:error instanceof Error?error.message:undefined});return false;}
   }
   function toggleHabit(id:string,target=date){update(d=>({...d,habits:d.habits.map(h=>h.id!==id?h:{...h,completions:h.completions.includes(target)?h.completions.filter(v=>v!==target):[...h.completions,target]})}));}
   function setPreferences(p:Partial<Preferences>){update(d=>({...d,preferences:{...d.preferences,...p}}));}
@@ -255,7 +295,7 @@ export function DayProvider({children}:{children:ReactNode}) {
   }
   function finishReplacement(next:AppData,clean=false){
     dirty.current=scope.current!==GUEST_KEY&&!clean;cloudConflict.current=false;cloudResetPending.current=false;baselineKnown.current=true;setCloudStatus(scope.current===GUEST_KEY?"local":dirty.current||hasPendingCloudPhotos(next)?"pending":"saved");
-    generation.current++;mutation.current++;blocked.current=false;dismissNotifications();setStorageError("");setSyncing(false);setAuthReady(true);setHasLocalBackup(true);setData(next);openModal(null);resetEpoch.current++;setResetVersion(resetEpoch.current);
+    generation.current++;mutation.current++;blocked.current=false;dismissNotifications();taskMoves.current.clear();taskCompletions.current.clear();setStorageError("");setSyncing(false);setAuthReady(true);setHasLocalBackup(true);setData(next);openModal(null);resetEpoch.current++;setResetVersion(resetEpoch.current);
   }
   async function restoreCloud(){
     const client=getSupabase();if(!client||!user||!authReady||viewGeneration!==generation.current||storageScope!==scope.current)return;
@@ -293,7 +333,7 @@ export function DayProvider({children}:{children:ReactNode}) {
     let previousDirty:string|null=null,previousReset:string|null=null;
     try{previousDirty=localStorage.getItem(`${targetScope}:dirty`);previousReset=localStorage.getItem(`${targetScope}:reset-pending`);localStorage.setItem(`${targetScope}:dirty`,"0");localStorage.setItem(`${targetScope}:reset-pending`,guardCloud?"1":"0");localStorage.setItem(targetScope,JSON.stringify(next));}
     catch{try{if(previousDirty===null)localStorage.removeItem(`${targetScope}:dirty`);else localStorage.setItem(`${targetScope}:dirty`,previousDirty);if(previousReset===null)localStorage.removeItem(`${targetScope}:reset-pending`);else localStorage.setItem(`${targetScope}:reset-pending`,previousReset);}catch{}notify("Не удалось очистить записи. Текущие данные сохранены.",{kind:"error"});return;}
-    generation.current++;mutation.current++;dirty.current=false;cloudConflict.current=guardCloud;cloudResetPending.current=guardCloud;blocked.current=false;dismissNotifications();setStorageError("");setSyncing(false);setCloudStatus(scope.current===GUEST_KEY?"local":guardCloud?"conflict":"saved");setAuthReady(true);
+    generation.current++;mutation.current++;dirty.current=false;cloudConflict.current=guardCloud;cloudResetPending.current=guardCloud;blocked.current=false;dismissNotifications();taskMoves.current.clear();taskCompletions.current.clear();setStorageError("");setSyncing(false);setCloudStatus(scope.current===GUEST_KEY?"local":guardCloud?"conflict":"saved");setAuthReady(true);
     try{localStorage.removeItem(`${targetScope}:backup`);setHasLocalBackup(false);}
     catch{setStorageError("Записи очищены, но не удалось удалить предыдущую резервную копию из браузера.");}
     setData(next);resetEpoch.current++;setResetVersion(resetEpoch.current);notify("Локальные записи очищены");
@@ -301,6 +341,6 @@ export function DayProvider({children}:{children:ReactNode}) {
     void clearPhotoScope(targetScope).then(()=>{if(generation.current===resetGeneration)notify("Локальные записи и фотографии удалены");}).catch(()=>{if(generation.current===resetGeneration)notify("Записи очищены, но не удалось очистить хранилище фото",{kind:"error"});});
   }
 
-  return <Context.Provider value={{data,update,ready,authReady,resetVersion,date:date||dayKey(),setDate,modal,openModal,closeModal,notify,addWater,toggleTask,toggleHabit,setPreferences,resolvedTheme,setTheme,user,syncCloud,restoreCloud,syncing,cloudStatus,exportData,importData,exportPreviousData,hasLocalBackup,resetData,storageError}}><I18nProvider locale={data.preferences.language}>{offline&&<div className="banner"><WifiOff size={14}/>{getTranslator(data.preferences.language)("Нет сети. Доступны локальные записи; облако и AI требуют подключения.")}</div>}{storageError&&<div className="banner" role="alert">{getTranslator(data.preferences.language)(storageError)}<button onClick={exportData}>{getTranslator(data.preferences.language)("Экспортировать")}</button></div>}{children}<Balloons ref={balloons}/><DingToast theme={resolvedTheme}/></I18nProvider></Context.Provider>;
+  return <Context.Provider value={{data,update,ready,authReady,resetVersion,date:date||dayKey(),setDate,modal,openModal,closeModal,notify,addWater,toggleTask,rescheduleTask,toggleHabit,setPreferences,resolvedTheme,setTheme,user,syncCloud,restoreCloud,syncing,cloudStatus,exportData,importData,exportPreviousData,hasLocalBackup,resetData,storageError}}><I18nProvider locale={data.preferences.language}>{offline&&<div className="banner"><WifiOff size={14}/>{getTranslator(data.preferences.language)("Нет сети. Доступны локальные записи; облако и AI требуют подключения.")}</div>}{storageError&&<div className="banner" role="alert">{getTranslator(data.preferences.language)(storageError)}<button onClick={exportData}>{getTranslator(data.preferences.language)("Экспортировать")}</button></div>}{children}<Balloons ref={balloons}/><DingToast theme={resolvedTheme}/></I18nProvider></Context.Provider>;
 }
 export function useDay(){const value=useContext(Context);if(!value)throw new Error("DayProvider is required");return value;}

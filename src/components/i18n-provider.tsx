@@ -14,7 +14,7 @@ export function I18nProvider({ locale, children }: { locale: Locale; children: R
   useEffect(() => {
     document.documentElement.lang = language;
     try{localStorage.setItem("day-language",language);}catch{}
-    const source:Record<string,string>={"/planner":"Планировщик","/nutrition":"Питание","/water":"Вода","/habits":"Привычки","/progress":"Мой прогресс","/assistant":"Day AI","/settings":"Настройки"};
+    const source:Record<string,string>={"/planner":"Планировщик","/nutrition":"Питание","/water":"Вода","/habits":"Привычки","/progress":"Мой прогресс","/assistant":"Day AI","/settings":"Настройки","/admin":"Панель владельца"};
     document.title=pathname==="/"?value.t("Day — планы, питание, привычки"):`${value.t(source[pathname||""]||"Day")} · Day`;
   }, [language,pathname,value]);
   return <Context.Provider value={value}>{children}</Context.Provider>;
