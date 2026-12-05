@@ -1,0 +1,13 @@
+.sectionsButton { display:flex; flex-direction:column; align-items:center; justify-content:flex-end; min-width:0; min-height:51px; gap:5px; padding:5px 0 2px; border:0; border-radius:12px; color:var(--muted); background:none; font-size:9px; font-weight:450; }
+.sectionsButton.active { color:var(--foreground); font-weight:600; }
+.sectionsButton.active > svg { stroke-width:2; }
+.dialog { width:min(520px,calc(100vw - 32px)); }
+.sections { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; padding:2px; }
+.section { display:flex; align-items:center; gap:11px; min-width:0; min-height:70px; padding:14px 12px; border:1px solid var(--border); border-radius:10px; background:var(--surface); color:var(--muted); transition:background-color 140ms,border-color 140ms; }
+.section > svg { flex-shrink:0; }
+.section > span { flex:1; min-width:0; overflow-wrap:anywhere; font-size:13px; }
+.section[aria-current="page"] { border-color:var(--foreground); color:var(--foreground); background:var(--surface-alt); }
+.section:hover { background:var(--surface-alt); color:var(--foreground); }
+@media(max-width:760px) { .dialog { width:100%; } }
+@media(max-width:380px) { .sectionsButton { font-size:8px; } .section { gap:8px; padding:12px 9px; } .section > span { font-size:12px; } .section[aria-current="page"] > svg:last-child { display:none; } }
+@media(prefers-reduced-motion:reduce) { .section { transition:none; } }

@@ -4,7 +4,7 @@ import { useI18n } from "./i18n-provider";
 import { ProfileAvatar } from "@/features/profile/profile-avatar";
 import { usePathname } from "next/navigation";
 import { useState, type CSSProperties, type ReactNode } from "react";
-import { ArrowUpRight, CalendarDays, ChartNoAxesCombined, ChevronDown, ChevronRight, Droplets, Leaf, Menu, PanelLeftClose, Settings2, Sparkles, Utensils, House } from "lucide-react";
+import { ArrowUpRight, ChevronDown, ChevronRight, Menu, PanelLeftClose, Settings2, Sparkles } from "lucide-react";
 import { useDay } from "./day-provider";
 import { GlobalSearch } from "@/features/search/global-search";
 import { MobileNav } from "./mobile-nav";
@@ -15,7 +15,7 @@ import { Editors } from "@/features/editors/editors";
 import { usePersonalPhotos } from "@/features/appearance/personal-photos";
 import { AppReadyContent } from "./app-ready-content";
 import { PageTransition } from "./page-transition";
-const links=[{href:"/",label:"Сегодня",icon:House},{href:"/planner",label:"Планировщик",short:"Планы",icon:CalendarDays},{href:"/nutrition",label:"Питание",icon:Utensils},{href:"/water",label:"Вода",icon:Droplets},{href:"/habits",label:"Привычки",icon:Leaf},{href:"/progress",label:"Мой прогресс",short:"Прогресс",icon:ChartNoAxesCombined}];
+import { primaryNavigationLinks as links } from "./navigation-links";
 export function AppShell({children}:{children:ReactNode}){
   const {t}=useI18n();
   const pathname=usePathname();const {data,user,openModal,setTheme,resolvedTheme,setDate,ready}=useDay();const [collapsed,setCollapsed]=useState(false);
@@ -43,7 +43,7 @@ export function AppShell({children}:{children:ReactNode}){
       </aside>
       <div className={`main ${pathname==="/" ? "today-surface" : ""}`}>
         <div className="day-background-layer" aria-hidden="true"/><header className="topbar"><div className="breadcrumbs"><span className="desktop-crumb">Day</span><ChevronRight size={12}/><span>{t(current)}</span></div><div className="topbar-tools"><GlobalSearch key={user?.id||"guest"}/><span className="local-status"><span className="status-dot"/>{t(user ? "Личный аккаунт" : "На устройстве")}</span><ThemeToggle mode={resolvedTheme} disabled={!ready} showLabel={false} onModeChange={(mode,details)=>setTheme(mode,details?.origin)} className="app-theme-toggle"/><button className="icon-button collapse-toggle" aria-label={t(collapsed ? "Развернуть меню" : "Свернуть меню")} onClick={()=>setCollapsed(!collapsed)}>{collapsed ? <Menu size={18}/> : <PanelLeftClose size={18}/>}</button></div></header>
-        <main id="main-content" className="content"><AppReadyContent><PageTransition routeKey={pathname}>{children}</PageTransition></AppReadyContent></main>
+        <main id="main-content" className="content" tabIndex={-1}><AppReadyContent><PageTransition routeKey={pathname}>{children}</PageTransition></AppReadyContent></main>
       </div>
       <MobileNav pathname={pathname} disabled={!ready} onToday={()=>setDate(dayKey())} onAdd={()=>openModal({type:"task"})}/>
       <AccountOnboarding/>

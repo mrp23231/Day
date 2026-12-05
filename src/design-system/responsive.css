@@ -1,0 +1,17 @@
+/* Shared release refinements. Keep special search/recap layouts independent. */
+.sidebar,.has-personal-navigation .sidebar { overflow-x:hidden; overflow-y:auto; overscroll-behavior-y:contain; }
+.dialog-content.dialog-frame { display:flex; flex-direction:column; overflow:hidden; }
+.dialog-frame > .dialog-header { flex-shrink:0; }
+.dialog-body { min-height:0; overflow-y:auto; overscroll-behavior-y:contain; scroll-padding-block:12px; padding:6px; margin:-6px; }
+.dialog-header > div { min-width:0; overflow-wrap:anywhere; }
+.dialog-frame .dialog-header > .icon-button { min-width:44px; min-height:44px; }
+@media(max-width:760px) {
+  .field input,.field select,.field textarea,.quick-task-form input,.search-input,.recap-note-field textarea,.recap-transfer-date > input { font-size:16px; }
+  .quick-task-form button,.global-search-trigger,.search-close,.search-clear { min-width:44px; min-height:44px; }
+  .heading-actions,.form-actions { flex-wrap:wrap; }
+  .dialog-body { scroll-padding-bottom:max(16px,env(safe-area-inset-bottom)); }
+  .dialog-frame .form-actions .button { white-space:normal; }
+}
+@media(max-width:400px) {
+  .dialog-frame .form-grid,.dialog-frame .form-grid.triple { grid-template-columns:minmax(0,1fr); }
+}

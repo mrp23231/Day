@@ -20,12 +20,14 @@ export function GlobalSearch() {const { t, locale } = useI18n();
   useEffect(() => {
     const toggle = (event: globalThis.KeyboardEvent) => {
       if (!ready || modal || event.repeat || event.altKey || event.shiftKey || !(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== "k") return;
+      // Local dialogs (such as Sections or the calendar) live outside useDay.modal.
+      if (!open && document.querySelector('[role="dialog"]')) return;
       event.preventDefault();
       setOpen(value => !value);
     };
     window.addEventListener("keydown", toggle);
     return () => window.removeEventListener("keydown", toggle);
-  }, [modal, ready]);
+  }, [modal, ready, open]);
 
   function select(result: SearchResult) {
     setOpen(false);

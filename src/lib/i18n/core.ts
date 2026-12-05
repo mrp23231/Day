@@ -1,6 +1,9 @@
 import type { Messages } from "./types";
 
 export const coreMessages: Messages = {
+  "Открыть разделы": { en: "Open sections", it: "Apri sezioni" },
+  "Разделы": { en: "Sections", it: "Sezioni" },
+  "Выберите раздел Day.": { en: "Choose a Day section.", it: "Scegli una sezione di Day." },
   "Уведомления": {en:"Notifications",it:"Notifiche"},
   "Закрыть уведомление": {en:"Dismiss notification",it:"Chiudi notifica"},
   "Прогресс дня": { en: "Daily progress", it: "Progressi della giornata" },

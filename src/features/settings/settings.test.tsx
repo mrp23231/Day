@@ -21,6 +21,12 @@ beforeEach(() => {
 });
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 describe("scoped settings confirmations", () => {
+  it("makes every other workspace section reachable from All sections", () => {
+    render(<Settings/>);
+    for (const [name, href] of [["Сегодня", "/"], ["Планировщик", "/planner"], ["Питание", "/nutrition"], ["Вода", "/water"], ["Привычки", "/habits"], ["Мой прогресс", "/progress"], ["Day AI", "/assistant"]]) {
+      expect(screen.getByRole("link", { name }).getAttribute("href")).toBe(href);
+    }
+  });
   it.each([
     ["denied", "en", "Sign-in was cancelled. Try again or choose email."],
     ["provider", "it", "Impossibile completare l'accesso con Google. Riprova o scegli l'email."],

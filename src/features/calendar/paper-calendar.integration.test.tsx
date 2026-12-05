@@ -8,11 +8,13 @@ import { PaperCalendarButton } from "./paper-calendar";
 const setDate = vi.fn();
 vi.mock("@/components/day-provider", () => ({ useDay: () => ({ data: emptyData(), date: "2026-11-29", ready: true, user: null, resetVersion: 0, setDate, update: vi.fn() }) }));
 beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date("2026-12-04T12:00:00"));
   setDate.mockClear();
   vi.stubGlobal("ResizeObserver", class { observe() {} disconnect() {} });
   vi.stubGlobal("matchMedia", vi.fn(() => ({ matches: true, addEventListener() {}, removeEventListener() {} })));
 });
-afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
+afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.useRealTimers(); });
 
 it("cancels a note with Escape before allowing the calendar dialog to close", async () => {
   render(<PaperCalendarButton />);
@@ -37,8 +39,8 @@ it("opens the same date that is selected after turning the month", async () => {
   await screen.findByRole("grid");
   fireEvent.click(screen.getByRole("button", { name: "Оторвать лист месяца" }));
   expect(screen.getByRole("grid", { name: "декабрь 2026 г." })).toBeTruthy();
-  fireEvent.click(screen.getByRole("button", { name: "Открыть план на 1 декабря" }));
-  expect(setDate).toHaveBeenCalledWith("2026-12-01");
+  fireEvent.click(screen.getByRole("button", { name: "Открыть план на 4 декабря" }));
+  expect(setDate).toHaveBeenCalledWith("2026-12-04");
 });
 
 it("cancels the active note even when Escape is pressed on the dialog header", async () => {
