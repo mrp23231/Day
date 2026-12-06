@@ -5,6 +5,17 @@
 .dialog-body { min-height:0; overflow-y:auto; overscroll-behavior-y:contain; scroll-padding-block:12px; padding:6px; margin:-6px; }
 .dialog-header > div { min-width:0; overflow-wrap:anywhere; }
 .dialog-frame .dialog-header > .icon-button { min-width:44px; min-height:44px; }
+.date-picker { flex-wrap:wrap; max-width:100%; gap:8px; }
+.date-picker-navigation { display:flex; align-items:center; gap:4px; }
+.date-picker-today { background:var(--surface); color:var(--foreground); border:1px solid var(--border); border-radius:8px; padding:7px 10px; font-size:11px; min-height:36px; transition:background .15s; }
+.date-picker-today:hover { background:var(--surface-alt); }
+@media(max-width:760px), (pointer:coarse) {
+  .field input,.field select,.field textarea,.search-input,.date-picker input { font-size:16px; }
+  .field input:not([type="checkbox"]):not([type="radio"]),.field select,.search-input,.date-picker input { min-height:44px; }
+  .date-picker input { width:152px; }
+  .date-picker .icon-button { width:44px; height:44px; }
+  .date-picker-today { min-height:44px; font-size:12px; }
+}
 @media(max-width:760px) {
   .field input,.field select,.field textarea,.quick-task-form input,.search-input,.recap-note-field textarea,.recap-transfer-date > input { font-size:16px; }
   .quick-task-form button,.global-search-trigger,.search-close,.search-clear { min-width:44px; min-height:44px; }

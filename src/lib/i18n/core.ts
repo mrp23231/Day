@@ -15,6 +15,7 @@ export const coreMessages: Messages = {
   "Привычки": { en: "Habits", it: "Abitudini" },
   "Мой прогресс": { en: "My progress", it: "I miei progressi" },
   "Прогресс": { en: "Progress", it: "Progressi" },
+  "Нет записей": { en: "No entries", it: "Nessuna registrazione" },
   "Настройки": { en: "Settings", it: "Impostazioni" },
   "Пространство": { en: "Your space", it: "Il tuo spazio" },
   "Перейти к содержимому": { en: "Skip to content", it: "Vai al contenuto" },

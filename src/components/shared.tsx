@@ -6,7 +6,7 @@ import { useDay } from "./day-provider";
 import { dateFromKey, dayKey, shiftDay, taskDone, taskOnDate, weekDays, type Habit } from "@/lib/domain";
 import { Button } from "./ui/button";
 import type { CSSProperties, ReactNode } from "react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import ScheduleCalendar from "./ui/schedule-calendar";
 import CalendarDayCard from "./ui/cue-cell-to-card-calendar-expansion";
 import { DayIcon, DayIconButton } from "@/features/calendar/day-icon";
@@ -18,7 +18,34 @@ export function WeekStrip(){
   const days=weekDays(date).map(d=>{const tasks=data.tasks.filter(task=>taskOnDate(task,d));const completed=tasks.filter(task=>taskDone(task,d)).length;return {isoDate:d,date:dateFromKey(d).getDate(),weekday:formatDate(d,{weekday:"short"}),label:formatDate(d,{weekday:"long",day:"numeric",month:"long"}),summary:t("{completed} из {total} выполнено",{completed,total:tasks.length}),total:tasks.length,completed,icon:<DayIcon date={d}/>,today:d===dayKey()};});
   return <><ScheduleCalendar days={days} selectedDate={date} onSelectDate={setDate} monthLabel={formatDate(date,{month:"long",year:"numeric"})} label={t("Неделя в календаре")} previousLabel={t("Предыдущая неделя")} nextLabel={t("Следующая неделя")} onPrevious={()=>setDate(shiftDay(date,-7))} onNext={()=>setDate(shiftDay(date,7))} onExpand={()=>setExpanded(true)} expandLabel={t("Обзор дня")} action={<DayIconButton date={date}/>}/>{expanded&&<CalendarDayCard date={date} onClose={()=>setExpanded(false)}/>}</>;
 }
-export function DatePicker(){const {t}=useI18n();const {date,setDate}=useDay();return <div className="date-picker"><button className="icon-button" onClick={()=>setDate(shiftDay(date,-1))} aria-label={t("Предыдущий день")}><ChevronLeft size={17}/></button><input type="date" value={date} onChange={e=>{if(e.target.value)setDate(e.target.value);}} aria-label={t("Выбрать дату")}/><button className="icon-button" onClick={()=>setDate(shiftDay(date,1))} aria-label={t("Следующий день")}><ChevronRight size={17}/></button></div>;}
+export function DatePicker() {
+  const { t } = useI18n();
+  const { date, setDate } = useDay();
+  const input = useRef<HTMLInputElement>(null);
+  const [today, setToday] = useState(dayKey);
+  useEffect(() => {
+    const refresh = () => setToday(dayKey());
+    const interval = window.setInterval(refresh, 60_000);
+    window.addEventListener("focus", refresh);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      window.clearInterval(interval);
+      window.removeEventListener("focus", refresh);
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  }, []);
+  return <div className="date-picker">
+    <div className="date-picker-navigation">
+      <button type="button" className="icon-button" onClick={() => setDate(shiftDay(date, -1))} aria-label={t("Предыдущий день")}><ChevronLeft size={17} /></button>
+      <input ref={input} type="date" value={date} onChange={event => { if (event.target.value) setDate(event.target.value); }} aria-label={t("Выбрать дату")} />
+      <button type="button" className="icon-button" onClick={() => setDate(shiftDay(date, 1))} aria-label={t("Следующий день")}><ChevronRight size={17} /></button>
+    </div>
+    {date !== today && <button type="button" className="date-picker-today" aria-label={t("Вернуться к сегодня")} onClick={() => {
+      setDate(dayKey());
+      input.current?.focus();
+    }}>{t("Сегодня")}</button>}
+  </div>;
+}
 export { TaskRow } from "@/features/tasks/task-row";
 export const habitIcons={leaf:Leaf,book:BookOpen,activity:Activity,moon:Moon,heart:Heart,sun:Sun};
 export function HabitIcon({habit}:{habit:Habit}){const Icon=habitIcons[habit.icon];return <span className="habit-icon"><Icon size={17} strokeWidth={1.6}/></span>;}
